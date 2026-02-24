@@ -1442,8 +1442,8 @@ async def initialize_session(openai_ws, system_message):
             "turn_detection": {
                 "type": "server_vad",
                 "threshold": 0.5,  # Default sensitivity
-                "prefix_padding_ms": 300,  # Reduced padding for faster start
-                "silence_duration_ms": 500  # Faster cutoff (default is 700ms)
+                # "prefix_padding_ms": 300,  # Reduced padding for faster start
+                # "silence_duration_ms": 500  # Faster cutoff (default is 700ms)
             },
             "input_audio_format": "g711_ulaw",
             "output_audio_format": "g711_ulaw",
@@ -1452,9 +1452,6 @@ async def initialize_session(openai_ws, system_message):
             "instructions": system_message,
             "modalities": ["text", "audio"],
             "temperature": 0.8,  # Slightly higher for more natural conversation
-
-            # CRITICAL: Limit response length for faster, more concise answers
-            "max_response_output_tokens": 150,
 
             # Simplified tool description for better performance
             "tools": [
