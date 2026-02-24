@@ -682,7 +682,7 @@ async def handle_incoming_call(request: Request):
         wss_host = os.getenv('HOST_URL')
         base_url = wss_host.replace('wss://', 'https://')
         farm_input = plivoxml.GetInputElement() \
-            .set_action(f"{base_url}/select-farm?caller_phone={caller_phone}&user_id={id}") \
+            .set_action(f"{base_url}/select-farm?caller_phone={caller_phone}&user_id={user_id}") \
             .set_method("POST") \
             .set_input_type("dtmf speech") \
             .set_redirect(True) \
@@ -1356,10 +1356,7 @@ async def handle_media_stream(websocket: WebSocket):
 
                     # 3. Tell Plivo to stop current playback immediately
                     if websocket.client_state == WebSocketState.CONNECTED:
-                        await websocket.send_json({
-                            "event": "clear",
-                            "streamId": stream_id
-                        })
+                        await websocket.send_json({"event": "clearAudio", "streamId": stream_id})
 
                 except Exception as e:
                     print(f"Interruption error: {e}")
