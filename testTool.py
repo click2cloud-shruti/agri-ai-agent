@@ -24,7 +24,7 @@ from starlette.websockets import WebSocketState
 from dotenv import load_dotenv
 import pymssql
 from websockets import ConnectionClosedError, ConnectionClosedOK
-
+from fastapi import Query
 from sql import get_user_by_phone, get_farm, create_db_engine, SQL_QUERY_TEMPLATE, get_mongo_connection_string, \
     get_farm_details
 from datetime import datetime, timezone,date
@@ -1619,6 +1619,57 @@ async def websocket_endpoint(websocket: WebSocket, login_id: int):
         if not active_connections[login_id]:
             del active_connections[login_id]
             latest_call_ids.pop(login_id, None)
+
+@app.get("/last-three-conversations")
+async def get_last_three_conversations(farmer_id: int):
+    """
+    Get last 3 conversations of a farmer
+    """
+    try:
+        cursor = call_transcript_collection.find(
+            {"farmer_id": farmer_id}
+        ).sort("created_at", -1).limit(3)
+
+        conversations = []
+
+        async for convo in cursor:
+            messages = []
+
+            # extract messages in order
+            for key in sorted(convo.keys()):
+                if key.startswith("message"):
+                    if key == "message":
+                        role_key = "role"
+                    else:
+                        index = key.split("_")[1]
+                        role_key = f"role_{index}"
+
+                    if role_key in convo:
+                        messages.append({
+                            "role": convo[role_key],
+                            "message": convo[key]
+                        })
+
+            conversations.append({
+                "conversation_id": str(convo["_id"]),
+                "messages": messages,
+                "issue": convo.get("issue"),
+                "recommendation": convo.get("recommendation"),
+                "created_at": convo.get("created_at")
+            })
+
+        if not conversations:
+            return {"status": "error", "message": "No conversations found"}
+
+        return {
+            "status": "success",
+            "farmer_id": farmer_id,
+            "total": len(conversations),
+            "conversations": conversations
+        }
+
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
 
 @app.on_event("startup")
 async def startup_event():
