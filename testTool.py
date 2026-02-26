@@ -29,6 +29,7 @@ from sql import get_user_by_phone, get_farm, create_db_engine, SQL_QUERY_TEMPLAT
     get_farm_details
 from datetime import datetime, timezone,date
 from plivo import *
+from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
 
@@ -51,6 +52,13 @@ active_connections: dict[int, list[WebSocket]] = {}
 latest_call_ids: dict[int, set[int]] = {}
 app = FastAPI()
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],   # Allow ALL origins
+    allow_credentials=False,
+    allow_methods=["*"],   # Allow all HTTP methods
+    allow_headers=["*"],   # Allow all headers
+)
 # MongoDB connection
 # mongo_client = MongoClient(os.getenv('MONGO_URI'))
 # mongo_db = mongo_client['devDB']
